@@ -44,7 +44,7 @@ Today: **functions**, **containers** and **data**
 
 ::right::
 
-```python {all|all|1|1|3-6|3-6|all}{at:1}
+```python {all|all|1|1|3-6|all|all}{at:1}
 masses = [3.54, 2.07, 9.22, 1.86, 1.71]
 
 total = 0
@@ -88,18 +88,20 @@ layout: two-cols
 
 ::right::
 
-```python {all|1-3|1-3|5-6|5-6|none|all}{at:1}
+```python {all|1-3|1-3|5-6|5-6|5,7|all}{at:1}
 def print_date(year, month, day):
     joined = f"{year}/{month}/{day}"
     print(joined)
 
-print_date(1871, 3, 19)
+result = print_date(1871, 3, 19)
 print_date(month=3, day=19, year=1871)
+print(result)
 ```
 
-```text {all|none|none|all|all|none|all}{at:1}
+```text {all|none|none|1-2|1-2|3|all}{at:1}
 1871/3/19
 1871/3/19
+None
 ```
 
 ```python {all|none|1-4|none|none|3-7|all}{at:1}
@@ -128,7 +130,7 @@ layout: two-cols
 
 - Parameters can have **default values**
   - Used when the caller omits an argument
-- Put positional arguments **before** keyword arguments
+- In a call, positional arguments go **before** keyword arguments
 - Functions can call other functions: **composition**
   - Reuse one function as part of another
 - Keep shared logic in **one place**
@@ -144,13 +146,13 @@ def say_hello(greeting="Hello", name="World"):
 
 print(say_hello())
 print(say_hello("Hi"))
-print(say_hello(name="Jack"))
+print(say_hello("Hi", name="Jack"))
 ```
 
 ```text {all|1|2-3|none|none|all}{at:1}
 Hello, World!
 Hi, World!
-Hello, Jack!
+Hi, Jack!
 ```
 
 ```python {all|none|none|4-5,7|1-2,5|all}{at:1}
@@ -252,13 +254,13 @@ ValueError: Can't average an empty list
 
 ```python {all|none|none|all|all}{at:1}
 try:
-    data = open("results.csv").read()
-except FileNotFoundError:
-    print("No results yet, run the analysis first")
+    average([])
+except ValueError as err:
+    print("Skipping:", err)
 ```
 
 ```text {all|none|none|all|all}{at:1}
-No results yet, run the analysis first
+Skipping: Can't average an empty list
 ```
 
 ---
@@ -284,8 +286,7 @@ layout: two-cols
 - A **dictionary** maps **keys** to **values**
   - Look up a value by its key
   - Also called a "map" or "hash" in other languages
-  - Keys must be **hashable**, e.g. strings or numbers
-  - A tuple key must contain only hashable values
+  - Keys must be **immutable**: strings, numbers, tuples (not lists)
 - `in` checks whether a key is in the dictionary
 
 </v-clicks>
@@ -329,15 +330,14 @@ layout: two-cols
 - `y = x` does **not** copy a list
   - It's a second name for the **same** list
   - Changes through either name affect the same list
-- `x[:]`, `list(x)` and `x.copy()` make a **shallow copy**
-  - The new list still shares any nested objects
+- `x[:]`, `list(x)` and `x.copy()` make a **copy**
 - Passing a list to a function does not copy it
-  - The function can change the original list
-- Use `copy.deepcopy(x)` to copy nested lists too
+  - The parameter is a local name for the **same** list
+  - So the function can change the original list
 
 </v-clicks>
 
-<div class="pt-6" v-click="5">
+<div class="pt-6" v-click="4">
 <span class="font-semibold text-lg text-red-700">Assignment gives a list another name; copying creates a new list.</span>
 </div>
 
@@ -345,29 +345,29 @@ layout: two-cols
 
 <div class="code-sm">
 
-```python {all|all|none|none|none|all}{at:1}
+```python {all|all|none|none|all}{at:1}
 x = [1, 2, 3]
 y = x
 y[1] = 20
 print(x, y)
 ```
 
-```text {all|all|none|none|none|all}{at:1}
+```text {all|all|none|none|all}{at:1}
 [1, 20, 3] [1, 20, 3]
 ```
 
-```python {all|none|all|none|none|all}{at:1}
+```python {all|none|all|none|all}{at:1}
 x = [1, 2, 3]
 y = x[:]
 y[1] = 20
 print(x, y)
 ```
 
-```text {all|none|all|none|none|all}{at:1}
+```text {all|none|all|none|all}{at:1}
 [1, 2, 3] [1, 20, 3]
 ```
 
-```python {all|none|none|all|all|all}{at:1}
+```python {all|none|none|all|all}{at:1}
 def add_sample(samples):
     samples.append("new")
 
@@ -376,11 +376,16 @@ add_sample(my_samples)
 print(my_samples)
 ```
 
-```text {all|none|none|all|all|all}{at:1}
+```text {all|none|none|all|all}{at:1}
 ['a', 'b', 'new']
 ```
 
 </div>
+
+<!--
+These copies are shallow: nested lists inside are still shared.
+Use copy.deepcopy(x) to copy nested lists too.
+-->
 
 ---
 layout: section
@@ -403,6 +408,7 @@ layout: two-cols
 - Import **modules** to use their functions and types
 - The **standard library** comes with Python: `math`, `glob`, `os`, `csv`...
 - Install additional packages from [PyPI](https://pypi.org/) with `pip`
+  - Run `pip install numpy` in the **terminal**, not at `>>>`
 - Established libraries save you implementing common tasks
   - Check their documentation and examples
 
@@ -444,18 +450,19 @@ layout: two-cols
 
 - NumPy: **Num**erical **Py**thon
   - Arrays and operations for numerical data
-- The course uses the Carpentries **inflammation** data
-  - 60 patients (rows) × 40 days (columns)
 - `np.loadtxt` reads numerical CSV data into an **array**
   - Every element has the **same type**
+- The course uses the Carpentries **inflammation** data
+  - 60 patients (rows) × 40 days (columns)
 - Index with `[row, column]`, starting from zero
 - Slice each dimension: `data[0:4, 0:10]`
+  - The end is **excluded**: rows 0–3, columns 0–9
 
 </v-clicks>
 
 ::right::
 
-```python {all|1|6-7|2-5,8-9|11-12|13-17|all}{at:1}
+```python {all|1|2-5,8-9|6-7|11-12|13-17|all}{at:1}
 >>> import numpy as np
 >>> data = np.loadtxt(
 ...     fname="inflammation-01.csv",
@@ -491,8 +498,9 @@ layout: two-cols
 - Summarise this data with `axis=`:
   - `axis=0`: one value per **day**
   - `axis=1`: one value per **patient**
-- **Broadcasting** matches shapes from the right
-  - Sizes must be equal, or one must be 1
+- **Broadcasting** repeats a smaller array to fit
+  - `(60, 40) - (40,)`: each patient minus the 40 daily means
+  - Shapes that don't line up raise an error
 
 </v-clicks>
 
@@ -542,7 +550,10 @@ layout: two-cols
 
 ```python
 import matplotlib.pyplot as plt
-plt.imshow(data)
+fig, axes = plt.subplots(1, 3, figsize=(10, 3))
+axes[0].plot(np.mean(data, axis=0))
+axes[1].plot(np.max(data, axis=0))
+axes[2].plot(np.min(data, axis=0))
 plt.show()
 ```
 
@@ -563,19 +574,18 @@ layout: two-cols
 <v-clicks>
 
 - pandas works with **tabular** data
-- A **DataFrame** is a 2D table with named columns
-  - Columns can have different types
-- `pd.read_csv` loads a CSV
+- `pd.read_csv` loads a CSV into a **DataFrame**
   - `index_col` uses a column as row labels
+- A DataFrame is a 2D table with named columns
+  - Columns can have different types
 - Inspect data with `.info()`, `.columns` and `.describe()`
-- `.T` swaps rows and columns
 - The course uses **Gapminder** GDP per capita data
 
 </v-clicks>
 
 ::right::
 
-```python {all|1|6-13|2-5|6-19|6-19|3|all}{at:1}
+```python {all|1|2-5|6-13|6-19|3|all}{at:1}
 >>> import pandas as pd
 >>> data = pd.read_csv(
 ...     "data/gapminder_gdp_oceania.csv",
@@ -611,6 +621,7 @@ layout: two-cols
 - `.loc[row, col]`: select by **label**
 - `:` on its own means all rows or all columns
 - Slices with `.loc` **include** the end label
+  - Unlike `.iloc` and NumPy, which exclude it
 - Comparisons give a **Boolean mask**
   - A DataFrame mask keeps matching values; others become `NaN`
 
@@ -620,7 +631,7 @@ layout: two-cols
 
 <div class="code-sm">
 
-```python {all|6-7|8-9|8-9|11-18|20|all}{at:1}
+```python {all|6-7|8-9|10|12-19|21|all}{at:1}
 >>> data = pd.read_csv(
 ...     "data/gapminder_gdp_europe.csv",
 ...     index_col="country",
@@ -630,6 +641,7 @@ layout: two-cols
 1601.056136
 >>> data.loc["Albania", "gdpPercap_1952"]
 1601.056136
+>>> data.loc["Albania", :]   # every column
 
 >>> data.loc["Italy":"Poland", "gdpPercap_1962":"gdpPercap_1972"]
              gdpPercap_1962  gdpPercap_1967  gdpPercap_1972
@@ -660,20 +672,17 @@ layout: two-cols
   2. **Apply** a function to each group
   3. **Combine** the results
 - Example from the course: a "wealth score"
-  - The fraction of years above the European mean GDP per capita
-  - Group by score, then sum each column within each group
+  - The fraction of years a country is above **that year's** European mean
+  - Group by score, then average each column within each group
 - pandas applies the operation to each group
 
 </v-clicks>
 
 ::right::
 
-```python {all|14-19|1-12|14-19|all}{at:1}
+```python {all|11-16|1-9|11-16|all}{at:1}
 >>> mask_higher = data > data.mean()
->>> wealth_score = (
-...     mask_higher.aggregate("sum", axis=1)
-...     / len(data.columns)
-... )
+>>> wealth_score = mask_higher.mean(axis=1)
 >>> wealth_score
 country
 Albania                   0.000000
@@ -682,12 +691,12 @@ Austria                   1.000000
 United Kingdom            1.000000
 dtype: float64
 
->>> data.groupby(wealth_score).sum()
+>>> data.groupby(wealth_score).mean()
           gdpPercap_1952  gdpPercap_1957  ...
-0.000000    36916.854200    46110.918793  ...
-0.333333    16790.046878    20942.456800  ...
-0.500000    11807.544405    14505.000150  ...
-1.000000   104317.277560   127332.008735  ...
+0.000000     3076.404517     3842.576566  ...
+0.333333     4197.511720     5235.614200  ...
+0.500000     5903.772203     7252.500075  ...
+1.000000     8693.106463    10611.000728  ...
 ```
 
 ---
@@ -705,31 +714,29 @@ layout: two-cols
   - The same `*` and `?` wildcards as Bash
 - Combine `glob` with a `for` loop to process a batch of files
 - This works best when files are **named consistently**
-- Use `pathlib` to build paths for your operating system
 
 </v-clicks>
 
 ::right::
 
-```python {all|none|1,4|none|none|none|all}{at:1}
+```python {all|none|1,4|none|none|all}{at:1}
 import glob
 import pandas as pd
 
 print(glob.glob("data/*.csv"))
 ```
 
-```text {all|none|all|none|none|none|all}{at:1}
+```text {all|none|all|none|none|all}{at:1}
 ['data/gapminder_all.csv', ...]
 ```
 
-```python {all|none|none|all|1|1|all}{at:1}
-for filename in glob.glob("data/gapminder_*.csv"):
+```python {all|all|none|all|1|all}{at:1}
+for filename in sorted(glob.glob("data/gapminder_gdp_*.csv")):
     data = pd.read_csv(filename)
     print(filename, data["gdpPercap_1952"].min())
 ```
 
-```text {all|all|none|all|all|all|all}{at:1}
-data/gapminder_all.csv 298.8462121
+```text {all|all|none|all|all|all}{at:1}
 data/gapminder_gdp_africa.csv 298.8462121
 data/gapminder_gdp_americas.csv 1397.717137
 data/gapminder_gdp_asia.csv 331.0
@@ -771,6 +778,7 @@ Try changing the examples and checking what happens.
 </div>
 
 <div style="text-align: right; font-size: 0.85em; color: #6b7280; margin-top: 3em;">
-Adapted from <a href="https://swcarpentry.github.io/python-novice-inflammation/">"Programming with Python" by The Carpentries</a> (CC-BY-4.0)<br />
+Adapted from <a href="https://swcarpentry.github.io/python-novice-inflammation/">"Programming with Python" by The Carpentries</a> (CC-BY-4.0),<br />
+<a href="https://swcarpentry.github.io/python-novice-gapminder/">"Plotting and Programming in Python" by The Carpentries</a> (CC-BY-4.0)<br />
 and the SABS R³ / UNIVERSE-HPC Procedural Programming material (CC-BY-4.0)
 </div>
