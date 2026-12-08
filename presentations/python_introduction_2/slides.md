@@ -456,7 +456,7 @@ layout: two-cols
   - 60 patients (rows) × 40 days (columns)
 - Index with `[row, column]`, starting from zero
 - Slice each dimension: `data[0:4, 0:10]`
-  - The end is **excluded**: rows 0–3, columns 0–9
+  - The end is **excluded**: rows 0--3, columns 0--9
 
 </v-clicks>
 
